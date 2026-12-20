@@ -178,14 +178,16 @@ input {
   margin-top: 10px;
 }
 
-.value-box {
+.value-box,
+.cost-box {
   background: var(--panel-2);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px;
 }
 
-.value-box small {
+.value-box small,
+.cost-box small {
   display: block;
   color: var(--muted);
   font-size: 10px;
@@ -193,7 +195,8 @@ input {
   margin-bottom: 4px;
 }
 
-.value-box strong {
+.value-box strong,
+.cost-box strong {
   font-size: 18px;
 }
 
@@ -635,6 +638,155 @@ input {
     }
   }
 
+
+.valuation-authority {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+
+.valuation-authority strong {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.valuation-authority span {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.valuation-authority[data-authority="VALIDATED"] {
+  border-color: rgba(46,229,140,.35);
+}
+
+.valuation-authority[data-authority="VALIDATED"] strong {
+  color: var(--green);
+}
+
+.valuation-authority[data-authority="INDICATIVE"] {
+  border-color: rgba(214,166,75,.40);
+}
+
+.valuation-authority[data-authority="INDICATIVE"] strong {
+  color: var(--amber);
+}
+
+.decision-explanation {
+  margin: 10px auto 0;
+  max-width: 440px;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* EAGLE RESPONSIVE FINANCIAL INTEGRITY */
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .grid > .card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .brand,
+  .brand > div {
+    min-width: 0;
+  }
+
+  .brand h1 {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .value-strip,
+  .summary-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .value-box,
+  .cost-box,
+  .summary-item,
+  .valuation-authority,
+  .repair-row > * {
+    min-width: 0;
+  }
+
+  .value-box,
+  .cost-box,
+  .summary-item,
+  .valuation-authority,
+  .decision-explanation,
+  .repair-row,
+  .max-buy {
+    overflow-wrap: anywhere;
+  }
+
+  .summary-item {
+    padding: 0 8px;
+  }
+
+  .summary-item:first-child {
+    padding-left: 0;
+  }
+
+  .summary-item:last-child {
+    padding-right: 0;
+  }
+
+  .repair-row {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 360px) {
+  .grid > .card,
+  .max-buy-card {
+    padding: 14px;
+  }
+
+  .brand h1 {
+    font-size: 20px;
+  }
+
+  .value-strip {
+    gap: 6px;
+  }
+
+  .value-box,
+  .cost-box {
+    padding: 8px;
+  }
+
+  .value-box strong,
+  .cost-box strong {
+    font-size: 15px;
+  }
+
+  .summary-item {
+    padding: 0 6px;
+  }
+
+  .summary-item strong {
+    font-size: 14px;
+  }
+
+  .summary-item span {
+    letter-spacing: .5px;
+  }
+}
 </style>
 </head>
 
@@ -716,34 +868,42 @@ input {
         </select>
       </div>
 
-      <div class="value-strip">
+      <div id="valuationAuthority"
+     class="valuation-authority"
+     data-authority="NONE"
+     role="status"
+     aria-live="polite">
+  <strong id="valuationAuthorityLabel">MARKET UNVERIFIED</strong>
+  <span id="valuationAuthorityDetail">
+    No authorized market valuation available.
+  </span>
+</div>
+
+<div class="value-strip">
         <div class="value-box">
           <small>LOW</small>
-          <strong>€400</strong>
+          <strong>—</strong>
         </div>
 
         <div class="value-box">
-          <small>EAGLE PIN</small>
-          <strong>€410</strong>
+          <small id="marketPinLabel">EAGLE PIN</small>
+          <strong>—</strong>
         </div>
 
         <div class="value-box">
           <small>HIGH</small>
-          <strong>€420</strong>
+          <strong>—</strong>
         </div>
       </div>
 
       <div class="field" style="margin-top:18px;">
         <label>Seller asks</label>
-        <input type="number" placeholder="€300">
-        <div id="sellerProfit" style="margin-top:8px;font-size:12px;color:var(--muted);">
-          EST. PROFIT <strong style="color:var(--text);">—</strong>
-        </div>
+        <input id="sellerAskInput" type="number" min="0.01" step="0.01" required placeholder="€300">
       </div>
 
       <div class="field">
         <label>Target profit</label>
-        <input type="number" value="100">
+        <input id="targetProfitInput" type="number" min="0" step="0.01" required value="60">
       </div>
     </div>
 
@@ -757,24 +917,41 @@ input {
 
   <div class="max-buy-card">
     <div class="max-buy-label">MAX BUY</div>
-    <div class="max-buy">€317,15</div>
-    <div class="deal-status intercept"><svg class="deal-status-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2.5"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg><span>INTERCEPT</span></div>
+    <div class="max-buy">—</div>
+    <div class="deal-status" role="status" aria-live="polite">INSUFFICIENT DATA</div>
+    <div id="decisionExplanation"
+         class="decision-explanation"
+         aria-live="polite">
+      Purchase guidance is unavailable.
+    </div>
+
+<div class="independent-cost-strip"
+     style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0;">
+  <div class="cost-box">
+    <small>SELLER ASK</small>
+    <strong id="independentSellerAsk">—</strong>
+  </div>
+  <div class="cost-box">
+    <small>PLANNED INVESTMENT</small>
+    <strong id="independentInvestment">—</strong>
+  </div>
+</div>
 
 <div class="summary-strip">
   <div class="summary-item">
-    <span>EAGLE PIN</span>
-    <strong>€410,00</strong>
-          <small id="eaglePinConfidence" class="pin-confidence"></small>
+    <span id="summaryPinLabel">EAGLE PIN</span>
+    <strong>—</strong>
+          <small id="eaglePinConfidence" class="pin-confidence">MARKET UNVERIFIED</small>
   </div>
 
   <div class="summary-item">
-    <span>REPAIRS</span>
-    <strong>€32,85</strong>
+    <span>REPAIRS INCL. SHIPPING</span>
+    <strong id="independentRepairCosts">—</strong>
   </div>
 
   <div class="summary-item">
     <span>TARGET PROFIT</span>
-    <strong>€60,00</strong>
+    <strong id="independentTargetProfit">—</strong>
   </div>
 </div>
 
@@ -783,10 +960,1281 @@ input {
 
 </div>
 
-<script src="eagle-market-data.js"></script>
 <script>
 
-const MARKET_DATA = window.EAGLE_MARKET_DATA || {};
+let MARKET_DATA = {};
+let marketPayload = null;
+let marketExpiresAt = null;
+let marketExpirationTimer = null;
+let marketTransportStatus = "NOT_LOADED";
+let activeMarketRequest = null;
+
+const MARKET_REQUEST_TIMEOUT_MS = 10000;
+
+const MARKET_MAX_AGE_MS = 2700 * 1000;
+
+const EXPECTED_MARKET_SEGMENTS = new Set([["iPhone 12 Pro","128GB"],["iPhone 12 Pro","256GB"],["iPhone 12 Pro","512GB"],["iPhone 12 Pro Max","128GB"],["iPhone 12 Pro Max","256GB"],["iPhone 12 Pro Max","512GB"],["iPhone 13","128GB"],["iPhone 13","256GB"],["iPhone 13","512GB"],["iPhone 13 Pro","128GB"],["iPhone 13 Pro","1TB"],["iPhone 13 Pro","256GB"],["iPhone 13 Pro","512GB"],["iPhone 13 Pro Max","128GB"],["iPhone 13 Pro Max","1TB"],["iPhone 13 Pro Max","256GB"],["iPhone 13 Pro Max","512GB"],["iPhone 14","128GB"],["iPhone 14","256GB"],["iPhone 14","512GB"],["iPhone 14 Plus","128GB"],["iPhone 14 Plus","256GB"],["iPhone 14 Plus","512GB"],["iPhone 14 Pro","128GB"],["iPhone 14 Pro","1TB"],["iPhone 14 Pro","256GB"],["iPhone 14 Pro","512GB"],["iPhone 14 Pro Max","128GB"],["iPhone 14 Pro Max","1TB"],["iPhone 14 Pro Max","256GB"],["iPhone 14 Pro Max","512GB"],["iPhone 15","128GB"],["iPhone 15","256GB"],["iPhone 15","512GB"],["iPhone 15 Plus","128GB"],["iPhone 15 Plus","256GB"],["iPhone 15 Plus","512GB"],["iPhone 15 Pro","128GB"],["iPhone 15 Pro","1TB"],["iPhone 15 Pro","256GB"],["iPhone 15 Pro","512GB"],["iPhone 15 Pro Max","1TB"],["iPhone 15 Pro Max","256GB"],["iPhone 15 Pro Max","512GB"],["iPhone 16","128GB"],["iPhone 16","256GB"],["iPhone 16","512GB"],["iPhone 16 Plus","128GB"],["iPhone 16 Plus","256GB"],["iPhone 16 Plus","512GB"],["iPhone 16 Pro","128GB"],["iPhone 16 Pro","1TB"],["iPhone 16 Pro","256GB"],["iPhone 16 Pro","512GB"],["iPhone 16 Pro Max","1TB"],["iPhone 16 Pro Max","256GB"],["iPhone 16 Pro Max","512GB"],["iPhone 17","256GB"],["iPhone 17","512GB"],["iPhone 17 Pro","1TB"],["iPhone 17 Pro","256GB"],["iPhone 17 Pro","512GB"],["iPhone 17 Pro Max","1TB"],["iPhone 17 Pro Max","2048GB"],["iPhone 17 Pro Max","256GB"],["iPhone 17 Pro Max","512GB"],["iPhone Air","1TB"],["iPhone Air","256GB"],["iPhone Air","512GB"]].map(segment => JSON.stringify(segment)));
+
+function isMarketObject(value) {
+  return value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value);
+}
+
+function isMarketMoney(value) {
+  return typeof value === "number" &&
+    Number.isFinite(value) &&
+    value > 0 &&
+    Number.isSafeInteger(Math.round(value * 100)) &&
+    Math.abs(value * 100 - Math.round(value * 100)) < 0.000001;
+}
+
+function isMarketCount(value) {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
+
+function validateFreshnessEvidence(evidence, dimension, median) {
+  const availability = dimension === "AVAILABILITY";
+  const content = dimension === "CONTENT";
+
+  const version = content ? 2 : 1;
+  const windowHours = content ? 72 : 24;
+
+  const recent = availability
+    ? evidence.recentConfirmedUnique
+    : evidence.recentUnique;
+
+  const total = evidence.totalUnique;
+
+  if (
+    evidence.version !== version ||
+    evidence.windowHours !== windowHours ||
+    !isMarketCount(total) ||
+    !isMarketCount(recent) ||
+    recent > total ||
+    typeof evidence.evaluatedAt !== "string"
+  ) {
+    throw new Error(dimension + "_INVALID_EVIDENCE");
+  }
+
+  const coverage = total > 0 ? recent / total : 0;
+
+  if (
+    typeof evidence.recentCoverage !== "number" ||
+    !Number.isFinite(evidence.recentCoverage) ||
+    evidence.recentCoverage !== coverage
+  ) {
+    throw new Error(dimension + "_COVERAGE_MISMATCH");
+  }
+
+  let status;
+  let reason;
+  let shift = null;
+
+  if (!availability) {
+    const recentMedian = evidence.recentMedian;
+
+    if (
+      (recent < 6 && recentMedian !== null) ||
+      (recent >= 6 && !isMarketMoney(recentMedian)) ||
+      (median !== null && total < 6)
+    ) {
+      throw new Error(dimension + "_INVALID_MEDIAN");
+    }
+
+    if (recentMedian !== null && median !== null) {
+      shift =
+        Math.round(recentMedian * 100) -
+        Math.round(median * 100);
+    }
+
+    if (evidence.medianShift !== (
+      shift === null ? null : shift / 100
+    )) {
+      throw new Error(dimension + "_SHIFT_MISMATCH");
+    }
+  }
+
+  if (availability) {
+    if (total === 0) {
+      status = "UNKNOWN";
+      reason = "NO_FINAL_EVIDENCE";
+    } else if (recent < 6) {
+      status = "STALE";
+      reason = "INSUFFICIENT_RECENT_CONFIRMATIONS";
+    } else if (coverage >= 0.80) {
+      status = "FRESH";
+      reason = "STRONG_RECENT_CONFIRMATION";
+    } else if (coverage >= 0.50) {
+      status = "AGING";
+      reason = "PARTIAL_RECENT_CONFIRMATION";
+    } else {
+      status = "STALE";
+      reason = "LOW_RECENT_CONFIRMATION_COVERAGE";
+    }
+
+  } else if (content) {
+    if (total === 0 || median === null) {
+      status = "UNKNOWN";
+      reason = "NO_FINAL_EVIDENCE";
+    } else if (recent < 6 || evidence.recentMedian === null) {
+      status = "STALE";
+      reason = "INSUFFICIENT_RECENT_EVIDENCE";
+    } else if (coverage >= 0.67 && Math.abs(shift) <= 1000) {
+      status = "FRESH";
+      reason = "STRONG_RECENT_EVIDENCE";
+    } else if (coverage >= 0.50 && Math.abs(shift) <= 2000) {
+      status = "AGING";
+      reason = "PARTIAL_RECENT_EVIDENCE";
+    } else if (coverage < 0.50) {
+      status = "STALE";
+      reason = "LOW_RECENT_COVERAGE";
+    } else if (Math.abs(shift) > 2000) {
+      status = "STALE";
+      reason = "VALUE_SENSITIVE_TO_OLD_DATA";
+    } else {
+      status = "AGING";
+      reason = "MIXED_RECENT_EVIDENCE";
+    }
+
+  } else {
+    if (total === 0 || median === null) {
+      status = "UNKNOWN";
+      reason = "NO_VALUATION";
+    } else if (recent < 6) {
+      status = "STALE";
+      reason = "INSUFFICIENT_RECENT_PRICES";
+    } else if (BigInt(recent) * 2n < BigInt(total)) {
+      status = "STALE";
+      reason = "LOW_RECENT_PRICE_COVERAGE";
+    } else if (Math.abs(shift) > 2000) {
+      status = "STALE";
+      reason = "VALUE_SENSITIVE_TO_OLD_PRICES";
+    } else if (
+      BigInt(recent) * 5n >= BigInt(total) * 4n &&
+      Math.abs(shift) <= 1000
+    ) {
+      status = "FRESH";
+      reason = "STRONG_RECENT_PRICE_EVIDENCE";
+    } else {
+      status = "AGING";
+      reason = "PARTIAL_RECENT_PRICE_EVIDENCE";
+    }
+  }
+
+  if (
+    evidence.status !== status ||
+    evidence.reason !== reason
+  ) {
+    throw new Error(dimension + "_CLASSIFICATION_MISMATCH");
+  }
+
+  return true;
+}
+
+function validateSegmentFreshness(entry, hasValuation) {
+  validateFreshnessEvidence(
+    entry.priceFreshness,
+    "PRICE",
+    hasValuation ? entry.median : null
+  );
+
+  if (!hasValuation) return true;
+
+  validateFreshnessEvidence(
+    entry.contentFreshness,
+    "CONTENT",
+    entry.median
+  );
+
+  validateFreshnessEvidence(
+    entry.availabilityFreshness,
+    "AVAILABILITY",
+    null
+  );
+
+  const total = entry.priceFreshness.totalUnique;
+
+  if (
+    total < 6 ||
+    total > entry.listings ||
+    total !== entry.contentFreshness.totalUnique ||
+    total !== entry.availabilityFreshness.totalUnique
+  ) {
+    throw new Error("EVIDENCE_POPULATION_MISMATCH");
+  }
+
+  return true;
+}
+
+
+function classifyMarketReliability(entry, hasValuation) {
+  if (!hasValuation) {
+    return {
+      version: 2,
+      status: "INSUFFICIENT_DATA",
+      reasons: ["NO_VALUATION"]
+    };
+  }
+
+  const severe = [];
+  const caution = [];
+
+  const dimensions = [
+    ["CONTENT", entry.contentFreshness.status],
+    ["AVAILABILITY", entry.availabilityFreshness.status],
+    ["PRICE", entry.priceFreshness.status]
+  ];
+
+  for (const [prefix, status] of dimensions) {
+    if (!["UNKNOWN", "STALE", "AGING", "FRESH"].includes(status)) {
+      severe.push(prefix + "_INVALID");
+    } else if (status === "UNKNOWN" || status === "STALE") {
+      severe.push(prefix + "_" + status);
+    } else if (status === "AGING") {
+      caution.push(prefix + "_AGING");
+    }
+  }
+
+  if (!["HIGH", "MEDIUM", "LOW"].includes(entry.confidence)) {
+    severe.push("CONFIDENCE_INVALID");
+  } else if (entry.confidence === "LOW") {
+    severe.push("CONFIDENCE_LOW");
+  } else if (entry.confidence === "MEDIUM") {
+    caution.push("CONFIDENCE_MEDIUM");
+  }
+
+  if (severe.length) {
+    return {
+      version: 2,
+      status: "UNRELIABLE",
+      reasons: [...severe, ...caution]
+    };
+  }
+
+  if (caution.length) {
+    return {
+      version: 2,
+      status: "CAUTION",
+      reasons: caution
+    };
+  }
+
+  return {
+    version: 2,
+    status: "RELIABLE",
+    reasons: ["STRONG_CURRENT_EVIDENCE"]
+  };
+}
+
+function validateSegmentReliability(entry, hasValuation) {
+  const actual = entry.valuationReliability;
+  const expected = classifyMarketReliability(
+    entry,
+    hasValuation
+  );
+
+  if (
+    !isMarketObject(actual) ||
+    Object.keys(actual).length !== 3 ||
+    actual.version !== expected.version ||
+    actual.status !== expected.status ||
+    !Array.isArray(actual.reasons) ||
+    actual.reasons.length !== expected.reasons.length ||
+    actual.reasons.some(
+      (reason, index) => reason !== expected.reasons[index]
+    )
+  ) {
+    throw new Error("VALUATION_RELIABILITY_MISMATCH");
+  }
+
+  return true;
+}
+
+
+function parseMarketTimestamp(value) {
+  if (typeof value !== "string") {
+    throw new Error("INVALID_MARKET_TIMESTAMP");
+  }
+
+  const match = value.match(
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/
+  );
+
+  if (!match) {
+    throw new Error("INVALID_MARKET_TIMESTAMP");
+  }
+
+  const [, y, m, d, h, min, s, zone] = match;
+
+  const year = Number(y);
+  const month = Number(m);
+  const day = Number(d);
+
+  const leap =
+    year % 4 === 0 &&
+    (year % 100 !== 0 || year % 400 === 0);
+
+  const days = [
+    31, leap ? 29 : 28, 31, 30, 31, 30,
+    31, 31, 30, 31, 30, 31
+  ];
+
+  if (
+    year < 1 ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > days[month - 1] ||
+    Number(h) > 23 ||
+    Number(min) > 59 ||
+    Number(s) > 59
+  ) {
+    throw new Error("INVALID_MARKET_CALENDAR_DATE");
+  }
+
+  if (
+    zone !== "Z" &&
+    (
+      Number(zone.slice(1, 3)) > 23 ||
+      Number(zone.slice(4, 6)) > 59
+    )
+  ) {
+    throw new Error("INVALID_MARKET_TIMEZONE");
+  }
+
+  const timestamp = Date.parse(value);
+
+  if (!Number.isFinite(timestamp)) {
+    throw new Error("INVALID_MARKET_TIMESTAMP");
+  }
+
+  return timestamp;
+}
+
+function validateMarketTemporal(payload, now = Date.now()) {
+  if (!Number.isFinite(now)) {
+    throw new Error("INVALID_EVALUATION_CLOCK");
+  }
+
+  const generated = parseMarketTimestamp(
+    payload.generatedAt
+  );
+
+  const age = now - generated;
+
+  if (age < 0) {
+    throw new Error("FUTURE_MARKET_PUBLICATION");
+  }
+
+  if (age > MARKET_MAX_AGE_MS) {
+    throw new Error("EXPIRED_MARKET_PUBLICATION");
+  }
+
+  let expiresAt = generated + MARKET_MAX_AGE_MS;
+
+  function validateEvidenceTime(evidence) {
+    const evaluated = parseMarketTimestamp(
+      evidence.evaluatedAt
+    );
+
+    if (evaluated > generated || evaluated > now) {
+      throw new Error("FUTURE_EVIDENCE_EVALUATION");
+    }
+
+    if (now - evaluated > MARKET_MAX_AGE_MS) {
+      throw new Error("EXPIRED_EVIDENCE_EVALUATION");
+    }
+
+    expiresAt = Math.min(
+      expiresAt,
+      evaluated + MARKET_MAX_AGE_MS
+    );
+  }
+
+  for (const storages of Object.values(payload.snapshot)) {
+    for (const entry of Object.values(storages)) {
+      validateEvidenceTime(entry.contentFreshness);
+      validateEvidenceTime(entry.availabilityFreshness);
+      validateEvidenceTime(entry.priceFreshness);
+    }
+  }
+
+  for (
+    const storages of Object.values(
+      payload.unavailableSegments
+    )
+  ) {
+    for (const entry of Object.values(storages)) {
+      validateEvidenceTime(entry.priceFreshness);
+    }
+  }
+
+  return expiresAt;
+}
+
+function validateMarketStructure(payload) {
+  if (
+    !isMarketObject(payload) ||
+    payload.schemaVersion !== 8 ||
+    payload.source !== "EAGLE_MARKET_ENGINE" ||
+    typeof payload.generatedAt !== "string" ||
+    payload.freshness !== "UNKNOWN" ||
+    !isMarketObject(payload.snapshot) ||
+    !isMarketObject(payload.unavailableSegments)
+  ) {
+    throw new Error("INVALID_MARKET_CONTRACT");
+  }
+
+  const segments = new Set();
+
+  for (const [section, models] of [
+    ["VALUED", payload.snapshot],
+    ["UNAVAILABLE", payload.unavailableSegments]
+  ]) {
+    for (const [model, storages] of Object.entries(models)) {
+      if (!model.trim() || !isMarketObject(storages)) {
+        throw new Error("INVALID_MARKET_MODEL");
+      }
+
+      for (const [storage, entry] of Object.entries(storages)) {
+        const key = JSON.stringify([model, storage]);
+
+        if (
+          !storage.trim() ||
+          segments.has(key) ||
+          !EXPECTED_MARKET_SEGMENTS.has(key) ||
+          !isMarketObject(entry)
+        ) {
+          throw new Error("INVALID_MARKET_SEGMENT");
+        }
+
+        segments.add(key);
+
+        const reliability = entry.valuationReliability;
+        const price = entry.priceFreshness;
+
+        if (
+          !isMarketObject(reliability) ||
+          reliability.version !== 2 ||
+          !Array.isArray(reliability.reasons) ||
+          !reliability.reasons.length ||
+          !reliability.reasons.every(
+            reason => typeof reason === "string" && reason.length > 0
+          ) ||
+          !isMarketObject(price) ||
+          price.version !== 1
+        ) {
+          throw new Error("INVALID_MARKET_EVIDENCE");
+        }
+
+        if (section === "UNAVAILABLE") {
+          if (
+            Object.keys(entry).length !== 2 ||
+            reliability.status !== "INSUFFICIENT_DATA" ||
+            price.status !== "UNKNOWN"
+          ) {
+            throw new Error("INVALID_UNAVAILABLE_SEGMENT");
+          }
+
+          validateSegmentFreshness(entry, false);
+          validateSegmentReliability(entry, false);
+          continue;
+        }
+
+        if (
+          !isMarketMoney(entry.low) ||
+          !isMarketMoney(entry.median) ||
+          !isMarketMoney(entry.high) ||
+          entry.low > entry.median ||
+          entry.median > entry.high ||
+          !isMarketCount(entry.listings) ||
+          entry.listings < 6 ||
+          !["HIGH", "MEDIUM", "LOW"].includes(entry.confidence) ||
+          !["RELIABLE", "CAUTION", "UNRELIABLE"].includes(
+            reliability.status
+          ) ||
+          !isMarketObject(entry.contentFreshness) ||
+          entry.contentFreshness.version !== 2 ||
+          !isMarketObject(entry.availabilityFreshness) ||
+          entry.availabilityFreshness.version !== 1
+        ) {
+          throw new Error("INVALID_VALUED_SEGMENT");
+        }
+
+        validateSegmentFreshness(entry, true);
+        validateSegmentReliability(entry, true);
+      }
+    }
+  }
+
+  if (
+    segments.size !== EXPECTED_MARKET_SEGMENTS.size ||
+    [...EXPECTED_MARKET_SEGMENTS].some(
+      key => !segments.has(key)
+    )
+  ) {
+    throw new Error("MARKET_SEGMENT_COVERAGE_MISMATCH");
+  }
+
+  return true;
+}
+
+
+
+function revokeMarketAuthority(status = "EXPIRED") {
+  const request = activeMarketRequest;
+  activeMarketRequest = null;
+
+  if (request !== null) {
+    request.controller.abort();
+  }
+
+  clearTimeout(marketExpirationTimer);
+
+  marketExpirationTimer = null;
+  marketExpiresAt = null;
+  marketPayload = null;
+  MARKET_DATA = {};
+  marketTransportStatus = status;
+
+  lockFinancialOutput();
+}
+
+function checkMarketAuthority(now = Date.now()) {
+  if (
+    marketTransportStatus !== "VALIDATED" ||
+    marketPayload === null ||
+    !Number.isFinite(marketExpiresAt)
+  ) {
+    return false;
+  }
+
+  try {
+    const expiresAt = validateMarketTemporal(
+      marketPayload,
+      now
+    );
+
+    if (
+      now >= marketExpiresAt ||
+      now >= expiresAt
+    ) {
+      throw new Error("MARKET_AUTHORITY_EXPIRED");
+    }
+
+    return true;
+
+  } catch (error) {
+    revokeMarketAuthority("EXPIRED");
+    return false;
+  }
+}
+
+function scheduleMarketExpiration() {
+  clearTimeout(marketExpirationTimer);
+
+  if (!checkMarketAuthority()) return;
+
+  const delay = Math.max(
+    0,
+    marketExpiresAt - Date.now()
+  );
+
+  marketExpirationTimer = setTimeout(() => {
+    if (checkMarketAuthority()) {
+      scheduleMarketExpiration();
+    }
+  }, delay);
+}
+
+function resolveMarketSegment(model, storage, now = Date.now()) {
+  if (!checkMarketAuthority(now)) {
+    return {
+      valid: false,
+      reason: "MARKET_AUTHORITY_UNAVAILABLE"
+    };
+  }
+
+  if (
+    typeof model !== "string" ||
+    typeof storage !== "string" ||
+    !EXPECTED_MARKET_SEGMENTS.has(
+      JSON.stringify([model, storage])
+    )
+  ) {
+    return {
+      valid: false,
+      reason: "INVALID_SEGMENT_IDENTITY"
+    };
+  }
+
+  function exactEntry(section) {
+    if (
+      !isMarketObject(section) ||
+      !Object.hasOwn(section, model) ||
+      !isMarketObject(section[model]) ||
+      !Object.hasOwn(section[model], storage)
+    ) {
+      return undefined;
+    }
+
+    return section[model][storage];
+  }
+
+  try {
+    const valued = exactEntry(marketPayload.snapshot);
+    const unavailable = exactEntry(
+      marketPayload.unavailableSegments
+    );
+
+    if (
+      (valued === undefined && unavailable === undefined) ||
+      (valued !== undefined && unavailable !== undefined)
+    ) {
+      throw new Error("INVALID_SEGMENT_COVERAGE");
+    }
+
+    if (unavailable !== undefined) {
+      if (
+        !isMarketObject(unavailable) ||
+        Object.keys(unavailable).length !== 2
+      ) {
+        throw new Error("INVALID_UNAVAILABLE_SEGMENT");
+      }
+
+      validateSegmentFreshness(unavailable, false);
+      validateSegmentReliability(unavailable, false);
+
+      return {
+        valid: false,
+        reason: "INSUFFICIENT_DATA",
+        model,
+        storage
+      };
+    }
+
+    if (
+      !isMarketObject(valued) ||
+      !isMarketMoney(valued.low) ||
+      !isMarketMoney(valued.median) ||
+      !isMarketMoney(valued.high) ||
+      valued.low > valued.median ||
+      valued.median > valued.high ||
+      !isMarketCount(valued.listings) ||
+      valued.listings < 6 ||
+      !["HIGH", "MEDIUM", "LOW"].includes(valued.confidence)
+    ) {
+      throw new Error("INVALID_SEGMENT_VALUATION");
+    }
+
+    validateSegmentFreshness(valued, true);
+    validateSegmentReliability(valued, true);
+
+    return {
+      valid: true,
+      model,
+      storage,
+      entry: valued
+    };
+
+  } catch (error) {
+    revokeMarketAuthority("INVALID");
+
+    return {
+      valid: false,
+      reason: "INVALID_MARKET_SEGMENT"
+    };
+  }
+}
+
+function resolveFinancialAuthority(
+  model,
+  storage,
+  now = Date.now()
+) {
+  const segment = resolveMarketSegment(
+    model,
+    storage,
+    now
+  );
+
+  if (!segment.valid) {
+    return {
+      authority: "NONE",
+      reason: segment.reason,
+      canShowValuation: false,
+      canShowMaxBuy: false,
+      canIssueDecision: false
+    };
+  }
+
+  const reliability = segment.entry.valuationReliability;
+
+  if (reliability.status === "RELIABLE") {
+    return {
+      authority: "VALIDATED",
+      reason: "RELIABLE_MARKET_EVIDENCE",
+      model,
+      storage,
+      reliability: reliability.status,
+      canShowValuation: true,
+      canShowMaxBuy: true,
+      canIssueDecision: true,
+      entry: segment.entry
+    };
+  }
+
+  if (
+    reliability.status === "CAUTION" ||
+    reliability.status === "UNRELIABLE"
+  ) {
+    return {
+      authority: "INDICATIVE",
+      reason: "LIMITED_MARKET_RELIABILITY",
+      model,
+      storage,
+      reliability: reliability.status,
+      canShowValuation: true,
+      canShowMaxBuy: false,
+      canIssueDecision: false,
+      entry: segment.entry
+    };
+  }
+
+  return {
+    authority: "NONE",
+    reason: "INSUFFICIENT_MARKET_AUTHORITY",
+    canShowValuation: false,
+    canShowMaxBuy: false,
+    canIssueDecision: false
+  };
+}
+
+function classifyFinancialDecision(authority, metrics) {
+  function result(decision, reason, actionable = false) {
+    return {decision, reason, actionable};
+  }
+
+  if (!isMarketObject(authority)) {
+    return result(
+      "INSUFFICIENT DATA",
+      "MISSING_FINANCIAL_AUTHORITY"
+    );
+  }
+
+  if (
+    authority.authority === "INDICATIVE" &&
+    ["CAUTION", "UNRELIABLE"].includes(
+      authority.reliability
+    )
+  ) {
+    return result(
+      "REVIEW",
+      "INDICATIVE_VALUATION_ONLY"
+    );
+  }
+
+  if (
+    authority.authority !== "VALIDATED" ||
+    authority.reliability !== "RELIABLE" ||
+    authority.canShowValuation !== true ||
+    authority.canShowMaxBuy !== true ||
+    authority.canIssueDecision !== true
+  ) {
+    return result(
+      "INSUFFICIENT DATA",
+      "UNVALIDATED_FINANCIAL_AUTHORITY"
+    );
+  }
+
+  if (
+    !isMarketObject(metrics) ||
+    metrics.valid !== true
+  ) {
+    return result(
+      "INVALID INPUT",
+      "INVALID_FINANCIAL_METRICS"
+    );
+  }
+
+  const expected = calculateFinancialMetrics({
+    pinCents: metrics.pinCents,
+    sellerAskCents: metrics.sellerAskCents,
+    repairCostsCents: metrics.repairCostsCents,
+    targetProfitCents: metrics.targetProfitCents
+  });
+
+  if (
+    !expected.valid ||
+    Object.keys(expected).some(
+      key => metrics[key] !== expected[key]
+    )
+  ) {
+    return result(
+      "INVALID INPUT",
+      "INCONSISTENT_FINANCIAL_METRICS"
+    );
+  }
+
+  const authorizedPin = calculateEaglePinCents(
+    authority.entry
+  );
+
+  if (
+    !Number.isSafeInteger(authorizedPin) ||
+    authorizedPin <= 0 ||
+    metrics.pinCents !== authorizedPin
+  ) {
+    return result(
+      "INVALID INPUT",
+      "UNAUTHORIZED_PIN_VALUE"
+    );
+  }
+
+  if (!metrics.purchaseFeasible) {
+    return result(
+      "PASS",
+      "NO_POSITIVE_PURCHASE_BUDGET"
+    );
+  }
+
+  const seller = BigInt(metrics.sellerAskCents);
+  const maxBuy = BigInt(metrics.maxBuyCents);
+
+  if (seller <= maxBuy) {
+    return result(
+      "INTERCEPT",
+      "TARGET_PROFIT_ACHIEVED",
+      true
+    );
+  }
+
+  if (seller * 100n <= maxBuy * 108n) {
+    return result(
+      "NEGOTIATE",
+      "WITHIN_NEGOTIATION_RANGE",
+      true
+    );
+  }
+
+  return result(
+    "PASS",
+    "ASKING_PRICE_ABOVE_NEGOTIATION_RANGE"
+  );
+}
+
+function evaluateDeal(
+  model,
+  storage,
+  financialInputs,
+  repairSelection,
+  now = Date.now()
+) {
+  function denied(reason, decision = "INVALID INPUT") {
+    return {
+      authority: "NONE",
+      reason,
+      decision,
+      actionable: false,
+      valuation: null,
+      metrics: null,
+      maxBuyCents: null
+    };
+  }
+
+  const authority = resolveFinancialAuthority(
+    model,
+    storage,
+    now
+  );
+
+  if (authority.authority === "NONE") {
+    return denied(
+      authority.reason,
+      "INSUFFICIENT DATA"
+    );
+  }
+
+  const pinCents = calculateEaglePinCents(
+    authority.entry
+  );
+
+  const lowCents = moneyToCents(authority.entry.low);
+  const highCents = moneyToCents(authority.entry.high);
+
+  if (
+    !Number.isSafeInteger(pinCents) ||
+    pinCents <= 0 ||
+    !Number.isSafeInteger(lowCents) ||
+    !Number.isSafeInteger(highCents) ||
+    lowCents <= 0 ||
+    lowCents > pinCents ||
+    pinCents > highCents
+  ) {
+    return denied("INVALID_AUTHORIZED_VALUATION");
+  }
+
+  const valuation = {
+    model,
+    storage,
+    lowCents,
+    pinCents,
+    highCents,
+    reliability: authority.reliability,
+    confidence: authority.entry.confidence,
+    listings: authority.entry.listings
+  };
+
+  if (authority.authority === "INDICATIVE") {
+    return {
+      authority: "INDICATIVE",
+      reason: authority.reason,
+      decision: "REVIEW",
+      actionable: false,
+      valuation,
+      metrics: null,
+      maxBuyCents: null
+    };
+  }
+
+  if (
+    authority.authority !== "VALIDATED" ||
+    authority.reliability !== "RELIABLE"
+  ) {
+    return denied("INVALID_FINANCIAL_AUTHORITY");
+  }
+
+  if (
+    !isMarketObject(financialInputs) ||
+    financialInputs.valid !== true
+  ) {
+    return denied("INVALID_FINANCIAL_INPUTS");
+  }
+
+  if (
+    !isMarketObject(repairSelection) ||
+    repairSelection.valid !== true ||
+    repairSelection.model !== model
+  ) {
+    return denied("INVALID_REPAIR_SELECTION");
+  }
+
+  const repairs = calculateRepairCosts(
+    model,
+    repairSelection.selectedIndices
+  );
+
+  if (!repairs.valid) {
+    return denied(repairs.reason);
+  }
+
+  const metrics = calculateFinancialMetrics({
+    pinCents,
+    sellerAskCents: financialInputs.sellerAskCents,
+    repairCostsCents: repairs.repairCostsCents,
+    targetProfitCents: financialInputs.targetProfitCents
+  });
+
+  if (!metrics.valid) {
+    return denied(metrics.reason);
+  }
+
+  const classification = classifyFinancialDecision(
+    authority,
+    metrics
+  );
+
+  if (
+    !["INTERCEPT", "NEGOTIATE", "PASS"].includes(
+      classification.decision
+    )
+  ) {
+    return denied(classification.reason);
+  }
+
+  return {
+    authority: "VALIDATED",
+    reason: classification.reason,
+    decision: classification.decision,
+    actionable: classification.actionable,
+    valuation,
+    metrics,
+    maxBuyCents: metrics.purchaseFeasible
+      ? metrics.maxBuyCents
+      : null,
+    needsSupplierShipping: repairs.needsSupplierShipping
+  };
+}
+
+function calculateIndependentCosts(
+  model,
+  sellerAskCents,
+  targetProfitCents,
+  repairSelection
+) {
+  const sellerValid =
+    Number.isSafeInteger(sellerAskCents) &&
+    sellerAskCents > 0;
+
+  const targetValid =
+    Number.isSafeInteger(targetProfitCents) &&
+    targetProfitCents >= 0;
+
+  const repairs =
+    isMarketObject(repairSelection) &&
+    repairSelection.valid === true &&
+    repairSelection.model === model
+      ? calculateRepairCosts(
+          model,
+          repairSelection.selectedIndices
+        )
+      : { valid: false };
+
+  const result = {
+    model,
+    sellerAskCents: sellerValid
+      ? sellerAskCents
+      : null,
+    targetProfitCents: targetValid
+      ? targetProfitCents
+      : null,
+    repairCostsCents: repairs.valid
+      ? repairs.repairCostsCents
+      : null,
+    supplierShippingCents: repairs.valid
+      ? (
+          repairs.needsSupplierShipping
+            ? moneyToCents(SUPPLIER_SHIPPING)
+            : 0
+        )
+      : null,
+    needsSupplierShipping: repairs.valid
+      ? repairs.needsSupplierShipping
+      : null,
+    totalInvestmentCents: null
+  };
+
+  if (sellerValid && repairs.valid) {
+    const total =
+      BigInt(sellerAskCents) +
+      BigInt(repairs.repairCostsCents);
+
+    if (total <= BigInt(Number.MAX_SAFE_INTEGER)) {
+      result.totalInvestmentCents = Number(total);
+    }
+  }
+
+  return result;
+}
+
+function readIndependentCosts(model) {
+  const seller = document.getElementById(
+    "sellerAskInput"
+  );
+
+  const target = document.getElementById(
+    "targetProfitInput"
+  );
+
+  const sellerAskCents =
+    seller && !seller.validity.badInput
+      ? parseMoneyInput(seller.value)
+      : null;
+
+  const targetProfitCents =
+    target && !target.validity.badInput
+      ? parseMoneyInput(target.value, true)
+      : null;
+
+  return calculateIndependentCosts(
+    model,
+    sellerAskCents,
+    targetProfitCents,
+    readRepairSelection(model)
+  );
+}
+
+function calculatePurchaseBoundary(
+  pinCents,
+  repairCostsCents,
+  targetProfitCents
+) {
+  if (
+    ![
+      pinCents,
+      repairCostsCents,
+      targetProfitCents
+    ].every(Number.isSafeInteger) ||
+    pinCents <= 0 ||
+    repairCostsCents < 0 ||
+    targetProfitCents < 0
+  ) {
+    return {
+      valid: false,
+      reason: "INVALID_BOUNDARY_INPUT",
+      maxBuyCents: null
+    };
+  }
+
+  const boundary =
+    BigInt(pinCents) -
+    BigInt(repairCostsCents) -
+    BigInt(targetProfitCents);
+
+  if (boundary <= 0n) {
+    return {
+      valid: true,
+      reason: "NO_POSITIVE_PURCHASE_BOUNDARY",
+      maxBuyCents: null
+    };
+  }
+
+  return {
+    valid: true,
+    reason: "POSITIVE_PURCHASE_BOUNDARY",
+    maxBuyCents: Number(boundary)
+  };
+}
+
+function resolvePurchaseBoundary(
+  model,
+  storage,
+  targetProfitCents,
+  repairSelection,
+  now = Date.now()
+) {
+  const denied = reason => ({
+    valid: false,
+    reason,
+    maxBuyCents: null
+  });
+
+  const authority = resolveFinancialAuthority(
+    model,
+    storage,
+    now
+  );
+
+  if (
+    authority.authority !== "VALIDATED" ||
+    authority.reliability !== "RELIABLE" ||
+    authority.canShowMaxBuy !== true
+  ) {
+    return denied("PURCHASE_AUTHORITY_UNAVAILABLE");
+  }
+
+  if (
+    !isMarketObject(repairSelection) ||
+    repairSelection.valid !== true ||
+    repairSelection.model !== model
+  ) {
+    return denied("INVALID_REPAIR_SELECTION");
+  }
+
+  const repairs = calculateRepairCosts(
+    model,
+    repairSelection.selectedIndices
+  );
+
+  if (!repairs.valid) {
+    return denied(repairs.reason);
+  }
+
+  return calculatePurchaseBoundary(
+    calculateEaglePinCents(authority.entry),
+    repairs.repairCostsCents,
+    targetProfitCents
+  );
+}
+
+async function loadMarketContract() {
+  revokeMarketAuthority("LOADING");
+
+  const controller = new AbortController();
+  const request = {controller};
+
+  activeMarketRequest = request;
+
+  const isCurrentRequest = () =>
+    activeMarketRequest === request;
+
+  const timeout = setTimeout(() => {
+    if (isCurrentRequest()) {
+      revokeMarketAuthority("UNAVAILABLE");
+    }
+  }, MARKET_REQUEST_TIMEOUT_MS);
+
+  try {
+    const url = new URL(
+      "eagle-market-data.v8.json",
+      window.location.href
+    );
+
+    url.searchParams.set("refresh", String(Date.now()));
+
+    const response = await fetch(url, {
+      cache: "no-store",
+      credentials: "same-origin",
+      redirect: "error",
+      signal: controller.signal
+    });
+
+    if (!isCurrentRequest()) return;
+
+    if (!response.ok) {
+      throw new Error("MARKET_HTTP_ERROR");
+    }
+
+    const payload = await response.json();
+
+    if (!isCurrentRequest()) return;
+
+    if (
+      !payload ||
+      typeof payload !== "object" ||
+      Array.isArray(payload) ||
+      payload.schemaVersion !== 8
+    ) {
+      throw new Error("INVALID_MARKET_SCHEMA");
+    }
+
+    validateMarketStructure(payload);
+    const expiresAt = validateMarketTemporal(payload);
+
+    if (
+      !isCurrentRequest() ||
+      controller.signal.aborted
+    ) {
+      return;
+    }
+
+    marketPayload = payload;
+    marketExpiresAt = expiresAt;
+    marketTransportStatus = "VALIDATED";
+
+    scheduleMarketExpiration();
+
+  } catch (error) {
+    if (isCurrentRequest()) {
+      revokeMarketAuthority("UNAVAILABLE");
+    }
+
+  } finally {
+    clearTimeout(timeout);
+
+    if (isCurrentRequest()) {
+      activeMarketRequest = null;
+
+      if (marketTransportStatus === "VALIDATED") {
+        calculateDeal();
+      } else {
+        lockFinancialOutput();
+      }
+    }
+  }
+}
 
 const REPAIR_DATA = {
   "iPhone 14 Pro Max": [
@@ -806,7 +2254,7 @@ const REPAIR_DATA = {
   ],
 
   "iPhone 15 Pro": [
-    ["Back glass", 19.62, "nordvik"],
+    ["Housing / backglass", 65.00, "housing"],
     ["Battery cell", 15.00, "supplier"],
     ["Battery flex", 11.50, "supplier"],
     ["Screen", 70.00, "supplier"],
@@ -815,11 +2263,173 @@ const REPAIR_DATA = {
 };
 
 const SUPPLIER_SHIPPING = 12.50;
-const NORDVIK_SHIPPING = 13.86;
+
+
+function calculateRepairCosts(model, selectedIndices) {
+  const invalid = reason => ({ valid: false, reason });
+
+  if (
+    typeof model !== "string" ||
+    !Object.hasOwn(REPAIR_DATA, model)
+  ) {
+    return invalid("MISSING_REPAIR_CONFIGURATION");
+  }
+
+  const repairs = REPAIR_DATA[model];
+
+  if (!Array.isArray(repairs) || !repairs.length) {
+    return invalid("MISSING_REPAIR_CONFIGURATION");
+  }
+
+  if (!Array.isArray(selectedIndices)) {
+    return invalid("INVALID_REPAIR_SELECTION");
+  }
+
+  const shippingCents = moneyToCents(SUPPLIER_SHIPPING);
+
+  if (shippingCents === null) {
+    return invalid("INVALID_SHIPPING_CONFIGURATION");
+  }
+
+  const validatedRepairs = [];
+
+  for (const repair of repairs) {
+    if (!Array.isArray(repair) || repair.length !== 3) {
+      return invalid("INVALID_REPAIR_CONFIGURATION");
+    }
+
+    const [name, price, source] = repair;
+    const cents = moneyToCents(price);
+
+    if (
+      typeof name !== "string" ||
+      !name.trim() ||
+      cents === null ||
+      !["supplier", "housing"].includes(source)
+    ) {
+      return invalid("INVALID_REPAIR_CONFIGURATION");
+    }
+
+    validatedRepairs.push({ cents, source });
+  }
+
+  const unique = new Set(selectedIndices);
+
+  if (unique.size !== selectedIndices.length) {
+    return invalid("DUPLICATE_REPAIR_SELECTION");
+  }
+
+  let repairCostsCents = 0;
+  let needsSupplierShipping = false;
+
+  for (const index of selectedIndices) {
+    if (
+      !Number.isSafeInteger(index) ||
+      index < 0 ||
+      index >= validatedRepairs.length
+    ) {
+      return invalid("INVALID_REPAIR_SELECTION");
+    }
+
+    const repair = validatedRepairs[index];
+
+    repairCostsCents += repair.cents;
+
+    if (!Number.isSafeInteger(repairCostsCents)) {
+      return invalid("REPAIR_COST_OVERFLOW");
+    }
+
+    if (repair.source === "supplier") {
+      needsSupplierShipping = true;
+    }
+  }
+
+  if (needsSupplierShipping) {
+    repairCostsCents += shippingCents;
+  }
+
+  if (!Number.isSafeInteger(repairCostsCents)) {
+    return invalid("REPAIR_COST_OVERFLOW");
+  }
+
+  return {
+    valid: true,
+    repairCostsCents,
+    needsSupplierShipping
+  };
+}
+
+function readRepairSelection(model) {
+  const repairs = Object.hasOwn(REPAIR_DATA, model)
+    ? REPAIR_DATA[model]
+    : null;
+
+  if (!Array.isArray(repairs) || !repairs.length) {
+    return {
+      valid: false,
+      reason: "MISSING_REPAIR_CONFIGURATION"
+    };
+  }
+
+  const repairList = document.getElementById("repairList");
+
+  if (!repairList || repairList.dataset.model !== model) {
+    return {
+      valid: false,
+      reason: "REPAIR_MODEL_MISMATCH"
+    };
+  }
+
+  const rows = [...repairList.querySelectorAll(
+    ".repair-row[data-repair-index]"
+  )];
+
+  if (rows.length !== repairs.length) {
+    return {
+      valid: false,
+      reason: "REPAIR_SELECTION_COVERAGE_MISMATCH"
+    };
+  }
+
+  const selected = [];
+
+  for (const [index, row] of rows.entries()) {
+    const checkbox = row.querySelector(
+      'input[type="checkbox"]'
+    );
+
+    if (
+      row.dataset.repairIndex !== String(index) ||
+      !checkbox
+    ) {
+      return {
+        valid: false,
+        reason: "INVALID_REPAIR_ROW"
+      };
+    }
+
+    if (checkbox.checked) selected.push(index);
+  }
+
+  const costs = calculateRepairCosts(model, selected);
+
+  if (!costs.valid) {
+    return costs;
+  }
+
+  return {
+    ...costs,
+    model,
+    selectedIndices: selected
+  };
+}
 
 function renderRepairs() {
   const repairList = document.getElementById("repairList");
-  const repairs = REPAIR_DATA[modelSelect.value] || [];
+  repairList.dataset.model = modelSelect.value;
+  const repairs = Object.hasOwn(REPAIR_DATA, modelSelect.value)
+    ? REPAIR_DATA[modelSelect.value]
+    : [];
 
   if (!repairs.length) {
     repairList.innerHTML = `
@@ -831,8 +2441,8 @@ function renderRepairs() {
     return;
   }
 
-  repairList.innerHTML = repairs.map(([name, price, source]) => `
-    <div class="repair-row" data-source="${source}" data-price="${price}">
+  repairList.innerHTML = repairs.map(([name, price, source], index) => `
+    <div class="repair-row" data-repair-index="${index}">
       <div class="repair-left">
         <input type="checkbox">
         <span>${name}</span>
@@ -845,12 +2455,6 @@ function renderRepairs() {
         <span style="color:var(--muted);">Supplier shipping</span>
       </div>
       <strong>${euro(SUPPLIER_SHIPPING)}</strong>
-    </div>
-    <div class="repair-row" id="nordvikShippingRow" style="display:none;">
-      <div class="repair-left">
-        <span style="color:var(--muted);">Nordvik shipping</span>
-      </div>
-      <strong>${euro(NORDVIK_SHIPPING)}</strong>
     </div>
   `;
 
@@ -871,13 +2475,91 @@ function euro(value) {
 const modelSelect = document.getElementById("modelSelect");
 const storageSelect = document.getElementById("storageSelect");
 
-function calculateEaglePin(data) {
-  if (!data) return 0;
 
-  const low = Number(data.low);
-  const median = Number(data.median);
-  const high = Number(data.high);
-  const listings = Number(data.listings) || 0;
+function parseMoneyInput(value, allowZero = false) {
+  if (
+    typeof value !== "string" ||
+    !/^\d+(?:\.\d{1,2})?$/.test(value)
+  ) {
+    return null;
+  }
+
+  const [whole, fraction = ""] = value.split(".");
+
+  const cents =
+    BigInt(whole) * 100n +
+    BigInt(fraction.padEnd(2, "0"));
+
+  if (
+    cents > BigInt(Number.MAX_SAFE_INTEGER) ||
+    (!allowZero && cents === 0n)
+  ) {
+    return null;
+  }
+
+  return Number(cents);
+}
+
+function moneyToCents(value, allowZero = false) {
+  if (allowZero && value === 0) return 0;
+
+  if (!isMarketMoney(value)) return null;
+
+  const cents = Math.round(value * 100);
+
+  if (!Number.isSafeInteger(cents) || cents <= 0) {
+    return null;
+  }
+
+  return cents;
+}
+
+function readFinancialInputs() {
+  const seller = document.getElementById("sellerAskInput");
+  const target = document.getElementById("targetProfitInput");
+
+  if (!seller || !target) {
+    return { valid: false, reason: "MISSING_FINANCIAL_INPUTS" };
+  }
+
+  const sellerAskCents = parseMoneyInput(seller.value);
+  const targetProfitCents = parseMoneyInput(target.value, true);
+
+  if (seller.validity.badInput || sellerAskCents === null) {
+    return { valid: false, reason: "INVALID_SELLER_PRICE" };
+  }
+
+  if (target.validity.badInput || targetProfitCents === null) {
+    return { valid: false, reason: "INVALID_TARGET_PROFIT" };
+  }
+
+  return {
+    valid: true,
+    sellerAskCents,
+    targetProfitCents
+  };
+}
+
+
+function calculateEaglePinCents(data) {
+  if (!isMarketObject(data)) return null;
+
+  const low = moneyToCents(data.low);
+  const median = moneyToCents(data.median);
+  const high = moneyToCents(data.high);
+
+  if (
+    low === null ||
+    median === null ||
+    high === null ||
+    low <= 0 ||
+    low > median ||
+    median > high ||
+    !isMarketCount(data.listings) ||
+    data.listings < 6
+  ) {
+    return null;
+  }
 
   const confidenceScores = {
     HIGH: 1.00,
@@ -885,193 +2567,643 @@ function calculateEaglePin(data) {
     LOW: 0.35
   };
 
-  const confidenceScore =
-    confidenceScores[String(data.confidence).toUpperCase()] ?? 0.35;
+  if (
+    typeof data.confidence !== "string" ||
+    !Object.hasOwn(confidenceScores, data.confidence)
+  ) {
+    return null;
+  }
 
-  // Vanaf ongeveer 40 bruikbare listings krijgt de markt
-  // voor dit onderdeel de maximale betrouwbaarheid.
-  const listingScore = Math.min(listings / 40, 1);
-
-  // Een smallere markt-range = betrouwbaardere waardering.
-  const spreadPct = median > 0
-    ? (high - low) / median
-    : 1;
+  const confidenceScore = confidenceScores[data.confidence];
+  const listingScore = Math.min(data.listings / 40, 1);
+  const spreadPct = (high - low) / median;
 
   const spreadScore = Math.max(
     0,
-    Math.min(1, 1 - (spreadPct / 0.15))
+    Math.min(1, 1 - spreadPct / 0.15)
   );
 
-  // Reliability score:
-  // confidence weegt het zwaarst,
-  // daarna sample size,
-  // daarna marktspreiding.
-  const reliability =
-    (confidenceScore * 0.50) +
-    (listingScore * 0.30) +
-    (spreadScore * 0.20);
+  const positioningScore =
+    confidenceScore * 0.50 +
+    listingScore * 0.30 +
+    spreadScore * 0.20;
 
-  // Eagle PIN blijft bewust tussen LOW en MEDIAN.
-  // Zwakke data ≈ dichter bij LOW.
-  // Sterke data ≈ dichter bij MEDIAN.
-  const position = 0.55 + (reliability * 0.40);
+  const position = 0.55 + positioningScore * 0.40;
 
-  const pin =
-    low + ((median - low) * position);
+  const rawPinCents =
+    low + (median - low) * position;
 
-  return Math.round(
-    Math.max(low, Math.min(median, pin))
+  const roundedPinCents =
+    Math.round(rawPinCents / 100) * 100;
+
+  const pinCents = Math.max(
+    low,
+    Math.min(median, roundedPinCents)
   );
+
+  if (
+    !Number.isSafeInteger(pinCents) ||
+    pinCents <= 0 ||
+    pinCents < low ||
+    pinCents > median
+  ) {
+    return null;
+  }
+
+  return pinCents;
 }
 
+
+
 function updateMarket() {
-  const model = modelSelect.value;
-  const storages = Object.keys(MARKET_DATA[model] || {});
-
-  const currentStorage = storageSelect.value;
-
-  storageSelect.innerHTML = storages
-    .map(storage => `<option value="${storage}">${storage}</option>`)
-    .join("");
-
-  if (storages.includes(currentStorage)) {
-    storageSelect.value = currentStorage;
-  }
-
-  const data = MARKET_DATA[model]?.[storageSelect.value];
-  if (!data) return;
-
-  const boxes = document.querySelectorAll(".value-box strong");
-
-  boxes[0].textContent = euro(data.low);
-
-  // Voor nu gebruiken we tijdelijk een conservatieve Eagle PIN.
-  // De echte waarderingsengine bouwen we hierna.
-  const eaglePin = calculateEaglePin(data);
-
-  boxes[1].textContent = euro(eaglePin);
-  boxes[2].textContent = euro(data.high);
-
-  const confidenceEl = document.getElementById("eaglePinConfidence");
-  if (confidenceEl) {
-    confidenceEl.textContent =
-      `${data.confidence} CONFIDENCE • ${data.listings} LISTINGS`;
-  }
-
   calculateDeal();
 }
 
 modelSelect.addEventListener("change", () => {
-  updateMarket();
+  lockFinancialOutput();
   renderRepairs();
 });
 
 storageSelect.addEventListener("change", () => {
-  const data = MARKET_DATA[modelSelect.value]?.[storageSelect.value];
-  if (!data) return;
-
-  const boxes = document.querySelectorAll(".value-box strong");
-  boxes[0].textContent = euro(data.low);
-
-  const eaglePin = calculateEaglePin(data);
-
-  boxes[1].textContent = euro(eaglePin);
-  boxes[2].textContent = euro(data.high);
-
   calculateDeal();
 });
 
-function calculateDeal() {
-  const eaglePin = parseFloat(
-    document.querySelector(".value-box:nth-child(2) strong")
-      .textContent.replace("€", "").replace(",", ".")
+function formatIndependentCents(cents) {
+  if (
+    !Number.isSafeInteger(cents) ||
+    cents < 0
+  ) {
+    return "—";
+  }
+
+  const amount = BigInt(cents);
+  const whole = amount / 100n;
+  const fraction = String(amount % 100n).padStart(2, "0");
+
+  const formatted = new Intl.NumberFormat("nl-NL", {
+    maximumFractionDigits: 0
+  }).format(whole);
+
+  return `€\u00a0${formatted},${fraction}`;
+}
+
+function renderIndependentCosts() {
+  const fields = {
+    independentSellerAsk: "sellerAskCents",
+    independentInvestment: "totalInvestmentCents",
+    independentRepairCosts: "repairCostsCents",
+    independentTargetProfit: "targetProfitCents"
+  };
+
+  const shippingRow = document.getElementById(
+    "supplierShippingRow"
   );
 
-  const inputs = document.querySelectorAll('input[type="number"]');
-  const sellerAsk = parseFloat(inputs[0].value) || 0;
-  const targetProfit = parseFloat(inputs[1].value) || 0;
+  for (const id of Object.keys(fields)) {
+    document.getElementById(id).textContent = "—";
+  }
 
-  let repairCosts = 0;
-  let needsSupplierShipping = false;
-  let needsNordvikShipping = false;
+  if (shippingRow) {
+    shippingRow.style.display = "none";
+  }
 
-  document.querySelectorAll("#repairList .repair-row[data-price]").forEach(row => {
-    const checkbox = row.querySelector('input[type="checkbox"]');
+  try {
+    const costs = readIndependentCosts(modelSelect.value);
 
-    if (checkbox && checkbox.checked) {
-      repairCosts += parseFloat(row.dataset.price) || 0;
-
-      if (row.dataset.source === "supplier") {
-        needsSupplierShipping = true;
-      }
-
-      if (row.dataset.source === "nordvik") {
-        needsNordvikShipping = true;
-      }
+    for (const [id, key] of Object.entries(fields)) {
+      document.getElementById(id).textContent =
+        formatIndependentCents(costs[key]);
     }
+
+    if (shippingRow) {
+      shippingRow.style.display =
+        costs.needsSupplierShipping === true
+          ? "flex"
+          : "none";
+    }
+
+  } catch (error) {
+    for (const id of Object.keys(fields)) {
+      document.getElementById(id).textContent = "—";
+    }
+
+    if (shippingRow) {
+      shippingRow.style.display = "none";
+    }
+
+    console.error("EAGLE_COST_PRESENTATION_FAILED", error);
+  }
+}
+
+function renderValuationAuthority(
+  authority = "NONE",
+  reliability = null
+) {
+  const panel = document.getElementById(
+    "valuationAuthority"
+  );
+
+  const label = document.getElementById(
+    "valuationAuthorityLabel"
+  );
+
+  const detail = document.getElementById(
+    "valuationAuthorityDetail"
+  );
+
+  const pinLabels = [
+    document.getElementById("marketPinLabel"),
+    document.getElementById("summaryPinLabel")
+  ];
+
+  panel.dataset.authority = "NONE";
+  label.textContent = "MARKET UNVERIFIED";
+
+  detail.textContent =
+    "No authorized market valuation available.";
+
+  pinLabels.forEach(
+    element => element.textContent = "EAGLE PIN"
+  );
+
+  if (
+    authority === "VALIDATED" &&
+    reliability === "RELIABLE"
+  ) {
+    panel.dataset.authority = "VALIDATED";
+    label.textContent = "VALIDATED VALUATION";
+
+    detail.textContent =
+      "Market evidence meets the current reliability policy. " +
+      "Resale is not guaranteed.";
+
+    return;
+  }
+
+  if (
+    authority === "INDICATIVE" &&
+    ["CAUTION", "UNRELIABLE"].includes(reliability)
+  ) {
+    panel.dataset.authority = "INDICATIVE";
+
+    label.textContent =
+      `INDICATIVE VALUATION — ${reliability}`;
+
+    detail.textContent =
+      "Reference only. Purchase authority is unavailable.";
+
+    pinLabels.forEach(
+      element => element.textContent = "INDICATIVE PIN"
+    );
+  }
+}
+
+function describeDecision(status, maxBuyCents = null) {
+  const hasBoundary =
+    Number.isSafeInteger(maxBuyCents) &&
+    maxBuyCents > 0;
+
+  const boundary = hasBoundary
+    ? formatIndependentCents(maxBuyCents)
+    : null;
+
+  switch (status) {
+    case "INTERCEPT":
+      return hasBoundary
+        ? `Asking price meets the modeled profit target. ` +
+          `Do not exceed ${boundary}. Verify device condition before buying.`
+        : "Purchase guidance is unavailable.";
+
+    case "NEGOTIATE":
+      return hasBoundary
+        ? `Asking price exceeds MAX BUY. ` +
+          `Negotiate to ${boundary} or below. ` +
+          `Do not purchase at the current asking price.`
+        : "Purchase guidance is unavailable.";
+
+    case "PASS":
+      return hasBoundary
+        ? `Asking price exceeds the negotiation range. ` +
+          `Maximum modeled purchase price remains ${boundary}.`
+        : "Purchase guidance is unavailable.";
+
+    case "AWAITING ASK":
+      return hasBoundary
+        ? `Purchase boundary calculated at ${boundary}. ` +
+          `Enter the seller's asking price to evaluate the deal.`
+        : "Purchase guidance is unavailable.";
+
+    case "NO VIABLE PURCHASE":
+      return "Repair costs and target profit leave no positive purchase boundary.";
+
+    case "INVALID INPUT":
+      return "Check the asking price, repair selection and profit target.";
+
+    case "REVIEW — INDICATIVE":
+      return "Market valuation is indicative only. No authorized purchase recommendation.";
+
+    case "INSUFFICIENT DATA":
+    case "MARKET UNVERIFIED":
+    default:
+      return "Purchase guidance is unavailable. Reliable market evidence is required.";
+  }
+}
+
+function renderDecisionExplanation(
+  status = "MARKET UNVERIFIED",
+  maxBuyCents = null
+) {
+  document.getElementById(
+    "decisionExplanation"
+  ).textContent = describeDecision(
+    status,
+    maxBuyCents
+  );
+}
+
+function lockFinancialOutput() {
+  document.querySelector(".max-buy").textContent = "—";
+
+  const status = document.querySelector(".deal-status");
+  status.removeAttribute("style");
+  status.className = "deal-status";
+  status.textContent = "MARKET UNVERIFIED";
+  renderDecisionExplanation();
+
+  document.querySelectorAll(".value-box strong")
+    .forEach(box => box.textContent = "—");
+
+  document.querySelectorAll(".summary-item strong")[0]
+    .textContent = "—";
+
+  document.getElementById("eaglePinConfidence")
+    .textContent = "MARKET UNVERIFIED";
+
+  renderValuationAuthority();
+  renderIndependentCosts();
+}
+
+function renderAuthorizedValuation() {
+  const current = resolveFinancialAuthority(
+    modelSelect.value,
+    storageSelect.value
+  );
+
+  if (
+    !["VALIDATED", "INDICATIVE"].includes(
+      current.authority
+    )
+  ) {
+    return false;
+  }
+
+  const low = moneyToCents(current.entry.low);
+  const pin = calculateEaglePinCents(current.entry);
+  const high = moneyToCents(current.entry.high);
+
+  if (
+    ![low, pin, high].every(
+      value => Number.isSafeInteger(value) && value > 0
+    ) ||
+    low > pin ||
+    pin > high
+  ) {
+    return false;
+  }
+
+  const boxes = document.querySelectorAll(
+    ".value-box strong"
+  );
+
+  if (boxes.length !== 3) {
+    return false;
+  }
+
+  [low, pin, high].forEach((value, index) => {
+    boxes[index].textContent =
+      formatIndependentCents(value);
   });
 
-  if (needsSupplierShipping) {
-    repairCosts += SUPPLIER_SHIPPING;
+  document.querySelectorAll(
+    ".summary-item strong"
+  )[0].textContent = formatIndependentCents(pin);
+
+  document.getElementById("eaglePinConfidence")
+    .textContent =
+      `${current.authority} • ${current.reliability} • ` +
+      `${current.entry.confidence} CONFIDENCE • ` +
+      `${current.entry.listings} LISTINGS`;
+
+  renderValuationAuthority(
+    current.authority,
+    current.reliability
+  );
+
+  return true;
+}
+
+function renderPurchaseBoundary() {
+  const output = document.querySelector(".max-buy");
+  output.textContent = "—";
+
+  const model = modelSelect.value;
+  const storage = storageSelect.value;
+  const target = document.getElementById("targetProfitInput");
+
+  const targetProfitCents =
+    target && !target.validity.badInput
+      ? parseMoneyInput(target.value, true)
+      : null;
+
+  const boundary = resolvePurchaseBoundary(
+    model,
+    storage,
+    targetProfitCents,
+    readRepairSelection(model)
+  );
+
+  if (
+    boundary.valid === true &&
+    Number.isSafeInteger(boundary.maxBuyCents) &&
+    boundary.maxBuyCents > 0
+  ) {
+    output.textContent =
+      formatIndependentCents(boundary.maxBuyCents);
   }
 
-  if (needsNordvikShipping) {
-    repairCosts += NORDVIK_SHIPPING;
-  }
+  return boundary;
+}
 
-  const shippingRow = document.getElementById("supplierShippingRow");
-  if (shippingRow) {
-    shippingRow.style.display = needsSupplierShipping ? "flex" : "none";
-  }
-
-  const nordvikShippingRow = document.getElementById("nordvikShippingRow");
-  if (nordvikShippingRow) {
-    nordvikShippingRow.style.display = needsNordvikShipping ? "flex" : "none";
-  }
-
-  const maxBuy = eaglePin - repairCosts - targetProfit;
-  const expectedProfit = eaglePin - sellerAsk - repairCosts;
-
-  document.querySelector(".max-buy").textContent = euro(maxBuy);
-
-  const summaryValues = document.querySelectorAll(".summary-item strong");
-  summaryValues[0].textContent = euro(eaglePin);
-  summaryValues[1].textContent = euro(repairCosts);
-  summaryValues[2].textContent = euro(targetProfit);
-
-  const sellerProfit = document.querySelector("#sellerProfit strong");
-  if (sellerProfit) {
-    if (sellerAsk > 0) {
-      sellerProfit.textContent = (expectedProfit >= 0 ? "+" : "") + euro(expectedProfit);
-      sellerProfit.style.color = expectedProfit >= targetProfit ? "var(--green)" : expectedProfit >= 0 ? "var(--amber)" : "#ff5c5c";
-    } else {
-      sellerProfit.textContent = "—";
-      sellerProfit.style.color = "var(--text)";
-    }
-  }
+function renderFinancialOutput(result) {
+  lockFinancialOutput();
 
   const status = document.querySelector(".deal-status");
 
-  const negotiateLimit = maxBuy * 1.08;
+  if (!isMarketObject(result)) {
+    return;
+  }
 
-  if (sellerAsk <= maxBuy) {
-    status.removeAttribute("style");
-    status.className = "deal-status intercept";
-    status.innerHTML = '<svg class="deal-status-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2.5"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg><span>INTERCEPT</span>';
-  } else if (sellerAsk <= negotiateLimit) {
-    status.className = "deal-status";
-    status.textContent = "NEGOTIATE";
+  if (result.authority === "NONE") {
+    if (result.decision === "INVALID INPUT") {
+      const valuationAvailable =
+        renderAuthorizedValuation();
+
+      if (!valuationAvailable) {
+        status.textContent = "INSUFFICIENT DATA";
+        renderDecisionExplanation(status.textContent);
+        return;
+      }
+
+      const boundary = renderPurchaseBoundary();
+      const seller = document.getElementById("sellerAskInput");
+
+      if (
+        boundary.valid === true &&
+        boundary.reason === "NO_POSITIVE_PURCHASE_BOUNDARY"
+      ) {
+        status.textContent = "NO VIABLE PURCHASE";
+        status.style.color = "var(--red)";
+      } else if (
+        boundary.valid === true &&
+        boundary.maxBuyCents !== null &&
+        seller &&
+        !seller.validity.badInput &&
+        seller.value === ""
+      ) {
+        status.textContent = "AWAITING ASK";
+      } else {
+        status.textContent = "INVALID INPUT";
+      }
+
+      renderDecisionExplanation(
+        status.textContent,
+        boundary.maxBuyCents
+      );
+    } else {
+      status.textContent = "INSUFFICIENT DATA";
+      renderDecisionExplanation(status.textContent);
+    }
+
+    return;
+  }
+
+  const indicative =
+    result.authority === "INDICATIVE" &&
+    result.decision === "REVIEW" &&
+    result.actionable === false &&
+    result.metrics === null &&
+    result.maxBuyCents === null;
+
+  const validated =
+    result.authority === "VALIDATED" &&
+    ["INTERCEPT", "NEGOTIATE", "PASS"].includes(
+      result.decision
+    ) &&
+    isMarketObject(result.metrics) &&
+    result.metrics.valid === true &&
+    result.actionable === (
+      result.decision !== "PASS"
+    );
+
+  if (!indicative && !validated) {
+    return;
+  }
+
+  const valuation = result.valuation;
+
+  if (
+    !isMarketObject(valuation) ||
+    valuation.model !== modelSelect.value ||
+    valuation.storage !== storageSelect.value ||
+    ![
+      valuation.lowCents,
+      valuation.pinCents,
+      valuation.highCents
+    ].every(
+      value => Number.isSafeInteger(value) && value > 0
+    ) ||
+    valuation.lowCents > valuation.pinCents ||
+    valuation.pinCents > valuation.highCents
+  ) {
+    return;
+  }
+
+  const current = resolveFinancialAuthority(
+    valuation.model,
+    valuation.storage
+  );
+
+  if (
+    current.authority !== result.authority ||
+    current.reliability !== valuation.reliability ||
+    calculateEaglePinCents(current.entry) !==
+      valuation.pinCents ||
+    moneyToCents(current.entry.low) !==
+      valuation.lowCents ||
+    moneyToCents(current.entry.high) !==
+      valuation.highCents
+  ) {
+    return;
+  }
+
+  if (validated) {
+    const classification = classifyFinancialDecision(
+      current,
+      result.metrics
+    );
+
+    if (
+      classification.decision !== result.decision ||
+      classification.actionable !== result.actionable ||
+      result.maxBuyCents !== (
+        result.metrics.purchaseFeasible
+          ? result.metrics.maxBuyCents
+          : null
+      )
+    ) {
+      return;
+    }
+  }
+
+  if (!renderAuthorizedValuation()) {
+    return;
+  }
+
+  if (indicative) {
+    status.textContent = "REVIEW — INDICATIVE";
     status.style.color = "var(--amber)";
-    status.style.border = "1px solid rgba(214,166,75,.25)";
-    status.style.background = "rgba(214,166,75,.08)";
-    status.style.boxShadow = "none";
-  } else {
-    status.className = "deal-status";
-    status.textContent = "PASS";
+    renderDecisionExplanation(status.textContent);
+    return;
+  }
+
+  const boundary = renderPurchaseBoundary();
+
+  if (
+    boundary.valid !== true ||
+    boundary.maxBuyCents !== result.maxBuyCents
+  ) {
+    lockFinancialOutput();
+    return;
+  }
+
+  if (
+    boundary.reason === "NO_POSITIVE_PURCHASE_BOUNDARY"
+  ) {
+    status.textContent = "NO VIABLE PURCHASE";
     status.style.color = "var(--red)";
-    status.style.border = "1px solid rgba(255,95,101,.25)";
-    status.style.background = "rgba(255,95,101,.08)";
-    status.style.boxShadow = "none";
+    renderDecisionExplanation(status.textContent);
+    return;
+  }
+
+  status.textContent = result.decision;
+
+  renderDecisionExplanation(
+    result.decision,
+    boundary.maxBuyCents
+  );
+
+  if (result.decision === "INTERCEPT") {
+    status.className = "deal-status intercept";
+  } else if (result.decision === "NEGOTIATE") {
+    status.style.color = "var(--amber)";
+  } else {
+    status.style.color = "var(--red)";
+  }
+}
+
+
+function calculateFinancialMetrics({
+  pinCents,
+  sellerAskCents,
+  repairCostsCents,
+  targetProfitCents
+}) {
+  const invalid = reason => ({ valid: false, reason });
+
+  const inputs = [
+    pinCents,
+    sellerAskCents,
+    repairCostsCents,
+    targetProfitCents
+  ];
+
+  if (!inputs.every(Number.isSafeInteger)) {
+    return invalid("INVALID_MONETARY_PRECISION");
+  }
+
+  if (
+    pinCents <= 0 ||
+    sellerAskCents <= 0 ||
+    repairCostsCents < 0 ||
+    targetProfitCents < 0
+  ) {
+    return invalid("INVALID_MONETARY_RANGE");
+  }
+
+  const pin = BigInt(pinCents);
+  const seller = BigInt(sellerAskCents);
+  const repairs = BigInt(repairCostsCents);
+  const target = BigInt(targetProfitCents);
+
+  const totalInvestment = seller + repairs;
+  const expectedProfit = pin - totalInvestment;
+  const maxBuy = pin - repairs - target;
+  const profitShortfall = target - expectedProfit;
+
+  const safeLimit = BigInt(Number.MAX_SAFE_INTEGER);
+
+  const results = [
+    totalInvestment,
+    expectedProfit,
+    maxBuy,
+    profitShortfall
+  ];
+
+  if (
+    results.some(value =>
+      value > safeLimit || value < -safeLimit
+    )
+  ) {
+    return invalid("FINANCIAL_CALCULATION_OVERFLOW");
+  }
+
+  return {
+    valid: true,
+    pinCents,
+    sellerAskCents,
+    repairCostsCents,
+    targetProfitCents,
+    totalInvestmentCents: Number(totalInvestment),
+    expectedProfitCents: Number(expectedProfit),
+    maxBuyCents: Number(maxBuy),
+    profitShortfallCents: Number(
+      profitShortfall > 0n ? profitShortfall : 0n
+    ),
+    purchaseFeasible: maxBuy > 0n,
+    targetAchieved: expectedProfit >= target,
+    breakEvenAchieved: expectedProfit >= 0n
+  };
+}
+
+function calculateDeal() {
+  lockFinancialOutput();
+
+  try {
+    const model = modelSelect.value;
+    const storage = storageSelect.value;
+
+    const result = evaluateDeal(
+      model,
+      storage,
+      readFinancialInputs(),
+      readRepairSelection(model)
+    );
+
+    renderFinancialOutput(result);
+
+  } catch (error) {
+    lockFinancialOutput();
+    console.error("EAGLE_CALCULATION_FAILED", error);
   }
 }
 
@@ -1080,8 +3212,27 @@ document.querySelectorAll("input").forEach(input => {
   input.addEventListener("change", calculateDeal);
 });
 
-updateMarket();
+window.addEventListener("focus", () => {
+  checkMarketAuthority();
+});
+
+window.addEventListener("pageshow", () => {
+  checkMarketAuthority();
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    checkMarketAuthority();
+  }
+});
+
+setInterval(() => {
+  checkMarketAuthority();
+}, 1000);
+
+lockFinancialOutput();
 renderRepairs();
+loadMarketContract();
 </script>
 
 
